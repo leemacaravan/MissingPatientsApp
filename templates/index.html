@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Missing Patients - Well Visit Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1em;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+        
+        input[type="file"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px dashed #667eea;
+            border-radius: 10px;
+            background: #f8f9ff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.95em;
+        }
+        
+        input[type="file"]:hover {
+            border-color: #764ba2;
+            background: #f0f2ff;
+        }
+        
+        input[type="date"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+        }
+        
+        input[type="date"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .help-text {
+            font-size: 0.85em;
+            color: #888;
+            margin-top: 5px;
+        }
+        
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            margin-top: 10px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .flash-messages {
+            margin-bottom: 20px;
+        }
+        
+        .flash-message {
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            font-size: 0.9em;
+        }
+        
+        .flash-error {
+            background: #fee;
+            color: #c33;
+            border: 1px solid #fcc;
+        }
+        
+        .info-box {
+            background: #e8f4f8;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 25px;
+            font-size: 0.9em;
+            color: #555;
+        }
+        
+        .info-box strong {
+            color: #667eea;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        .tabs button {
+            flex: 1;
+            padding: 12px 16px;
+            margin: 0;
+            margin-top: 0;
+            background: #f0f0f0;
+            color: #555;
+            border: none;
+            border-radius: 10px 10px 0 0;
+            font-size: 0.95em;
+            font-weight: 600;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+        }
+        .tabs button:hover {
+            background: #e8e8e8;
+            color: #333;
+        }
+        .tabs button.active {
+            background: white;
+            color: #667eea;
+            border-bottom-color: white;
+        }
+        .tab-panel {
+            display: none;
+        }
+        .tab-panel.active {
+            display: block;
+        }
+        .button-secondary {
+            background: linear-gradient(135deg, #5a67d8 0%, #6b46c1 100%);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏥 Missing Patients Tracker</h1>
+        <p class="subtitle">Find patients who haven't had their well visit within the year</p>
+        
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for message in messages %}
+                        <div class="flash-message flash-error">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="tabs">
+            <button type="button" class="tab-btn active" data-tab="find">Find Missing Patients</button>
+            <button type="button" class="tab-btn" data-tab="add-insurance">Add Insurance to Saved List</button>
+        </div>
+        
+        <div id="tab-find" class="tab-panel active">
+            <div class="info-box">
+                <strong>How it works:</strong> Upload your Active Patients CSV and Well Visits CSV files. 
+                Optionally add Insurance Payer List CSVs (e.g., "Payer List for HEALTH FIRST") to tag patients by insurance—HEALTH FIRST patients will appear first in the output.<br><br>
+                <strong>Visit Schedule:</strong><br>
+                • 0-6 months: visit every 2 months<br>
+                • 6-18 months: visit every 3 months<br>
+                • 18 months - 3 years: visit every 6 months<br>
+                • 3-17 years: annual physical (once a year)<br>
+                • 18-21 years: annual physical (once a year)
+            </div>
+            
+            <form action="/upload" method="post" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label for="active_file">Active Patients CSV</label>
+                    <input type="file" id="active_file" name="active_file" accept=".csv" required>
+                    <div class="help-text">Upload your active patients export file</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="well_files">Well Visits CSV(s)</label>
+                    <input type="file" id="well_files" name="well_files" accept=".csv" multiple required>
+                    <div class="help-text">Upload one or more well visits export files (all are combined)</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="insurance_files">Insurance Payer Lists (Optional)</label>
+                    <input type="file" id="insurance_files" name="insurance_files" accept=".csv" multiple>
+                    <div class="help-text">Upload one CSV per insurance (e.g., "Payer List for HEALTH FIRST"). Patients on HEALTH FIRST will be listed first in the output.</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="today_date">Reference Date (Optional)</label>
+                    <input type="date" id="today_date" name="today_date">
+                    <div class="help-text">Leave blank to use today's date</div>
+                </div>
+                
+                <button type="submit">🔍 Find Missing Patients</button>
+            </form>
+        </div>
+
+        <div id="tab-add-insurance" class="tab-panel">
+            <div class="info-box">
+                <strong>Already have a missing patients list?</strong> Upload the CSV you saved from a previous run, then add your Insurance Payer List(s). The app will add an Insurance column and sort so HEALTH FIRST patients appear first—no need to re-upload Active or Well Visits.
+            </div>
+            
+            <form action="/add-insurance" method="post" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label for="missing_file">Saved Missing Patients CSV</label>
+                    <input type="file" id="missing_file" name="missing_file" accept=".csv" required>
+                    <div class="help-text">The missing_patients.csv (or similar) you downloaded from this app</div>
+                </div>
+                <div class="form-group">
+                    <label for="add_insurance_files">Insurance Payer Lists</label>
+                    <input type="file" id="add_insurance_files" name="insurance_files" accept=".csv" multiple required>
+                    <div class="help-text">Upload one CSV per insurance (e.g., "Payer List for HEALTH FIRST")</div>
+                </div>
+                <button type="submit" class="button-secondary">➕ Add Insurance & Download</button>
+            </form>
+        </div>
+    </div>
+    <script>
+        document.querySelectorAll('.tab-btn').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                var tab = this.getAttribute('data-tab');
+                document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+                document.querySelectorAll('.tab-panel').forEach(function(p) { p.classList.remove('active'); });
+                this.classList.add('active');
+                var panel = document.getElementById('tab-' + tab);
+                if (panel) panel.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>
+
