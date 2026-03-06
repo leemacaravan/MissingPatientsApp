@@ -1,5 +1,7 @@
 # Missing Patients Tracker
 
+**Repo:** [github.com/leemacaravan/MissingPatientsApp](https://github.com/leemacaravan/MissingPatientsApp)
+
 A **Flask web app** that helps clinical practices identify patients who are due or overdue for well-child visits. It compares an active patient roster to well-visit exports, optionally tags patients by insurance (e.g., HEALTH FIRST), and outputs a CSV ready for outreach.
 
 ---
@@ -40,7 +42,7 @@ All processing is **in-memory**; no patient data is stored on the server.
 ### 1. Clone the repo
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/MissingPatientsApp.git
+git clone https://github.com/leemacaravan/MissingPatientsApp.git
 cd MissingPatientsApp
 ```
 
