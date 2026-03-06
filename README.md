@@ -120,4 +120,4 @@ MissingPatientsApp/
 
 ## License
 
-MIT (or your chosen license).
+MIT 
